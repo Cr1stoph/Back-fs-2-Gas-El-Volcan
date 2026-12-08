@@ -2,7 +2,7 @@ package com.duoc.gasVolcan.model;
 
 /**
  * Los tres roles exigidos por la rúbrica.
- * Se guardan en Usuario.role con el prefijo ROLE_ que espera Spring Security.
+ * Se guardan en el atributo de rol de Usuario, con el prefijo ROLE_ que espera Spring Security.
  */
 public enum Rol {
 	ADMIN("ROLE_ADMIN"),

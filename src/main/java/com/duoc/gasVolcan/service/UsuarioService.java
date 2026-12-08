@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Lógica de negocio de USUARIO: validación de roles, unicidad y passwords cifrados. */
+/** Lógica de negocio de USUARIO: validación de roles, unicidad y contraseñas cifradas. */
 @Service
 public class UsuarioService {
 
@@ -26,27 +26,27 @@ public class UsuarioService {
 		this.passwordEncoder = passwordEncoder;
 	}
 
-	public List<UsuarioResponse> findAll() {
-		return repository.findAll().stream().map(this::toResponse).toList();
+	public List<UsuarioResponse> obtenerTodos() {
+		return repository.findAll().stream().map(this::convertirARespuesta).toList();
 	}
 
-	public UsuarioResponse findByIdResponse(Long id) {
-		return toResponse(findById(id));
+	public UsuarioResponse obtenerRespuestaPorId(Long id) {
+		return convertirARespuesta(obtenerPorId(id));
 	}
 
-	public Usuario findById(Long id) {
+	public Usuario obtenerPorId(Long id) {
 		return repository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 	}
 
-	public UsuarioResponse currentUser(String email) {
+	public UsuarioResponse obtenerUsuarioActual(String email) {
 		Usuario usuario = repository.findByEmail(email)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no encontrado"));
 		return new UsuarioResponse(usuario.getId(), usuario.getUsername(), usuario.getEmail(), usuario.getRole());
 	}
 
 	@Transactional
-	public UsuarioResponse create(UsuarioRequest request) {
+	public UsuarioResponse crear(UsuarioRequest request) {
 		String email = normalizarEmail(request.email());
 		if (repository.existsByEmail(email) || repository.existsByUsername(request.username().trim())) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El email o nombre de usuario ya está registrado");
@@ -62,12 +62,12 @@ public class UsuarioService {
 		usuario.setEmail(email);
 		usuario.setPassword(passwordEncoder.encode(request.password()));
 		usuario.setRole(resolverRol(request.role()));
-		return toResponse(repository.save(usuario));
+		return convertirARespuesta(repository.save(usuario));
 	}
 
 	@Transactional
-	public UsuarioResponse update(Long id, UsuarioRequest request) {
-		Usuario usuario = findById(id);
+	public UsuarioResponse actualizar(Long id, UsuarioRequest request) {
+		Usuario usuario = obtenerPorId(id);
 		String email = normalizarEmail(request.email());
 		repository.findByEmail(email)
 				.filter(otro -> !otro.getId().equals(id))
@@ -86,16 +86,16 @@ public class UsuarioService {
 			usuario.setPassword(passwordEncoder.encode(request.password()));
 		}
 		usuario.setRole(resolverRol(request.role()));
-		return toResponse(usuario);
+		return convertirARespuesta(usuario);
 	}
 
 	@Transactional
-	public void delete(Long id) {
-		repository.delete(findById(id));
+	public void eliminar(Long id) {
+		repository.delete(obtenerPorId(id));
 	}
 
-	/** Nunca expone el hash de la contraseña en la API de administración. */
-	private UsuarioResponse toResponse(Usuario usuario) {
+	/** Nunca expone el resumen criptográfico de la contraseña en la API de administración. */
+	private UsuarioResponse convertirARespuesta(Usuario usuario) {
 		return new UsuarioResponse(usuario.getId(), usuario.getUsername(), usuario.getEmail(), usuario.getRole());
 	}
 

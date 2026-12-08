@@ -38,7 +38,7 @@ public class Producto {
 	@Column(nullable = false, length = 60)
 	private String categoria;
 
-	/** Relación real con CATEGORIA. El String categoria se mantiene por compatibilidad de la API. */
+	/** Relación real con CATEGORIA. El campo categoria se mantiene por compatibilidad de la API. */
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "categoria_id")
 	private Categoria categoriaRef;
@@ -107,7 +107,7 @@ public class Producto {
 		this.categoria = categoria;
 	}
 
-	/** Sin getter público: la API sigue exponiendo {@code categoria} como String. */
+	/** Sin método de acceso público: la API sigue exponiendo {@code categoria} como texto. */
 	public void setCategoriaRef(Categoria categoriaRef) {
 		this.categoriaRef = categoriaRef;
 	}

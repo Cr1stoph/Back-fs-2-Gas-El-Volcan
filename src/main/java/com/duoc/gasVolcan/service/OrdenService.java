@@ -42,23 +42,23 @@ public class OrdenService {
 		this.usuarioRepository = usuarioRepository;
 	}
 
-	public List<Orden> findAll() {
+	public List<Orden> obtenerTodos() {
 		return orderRepository.findAll();
 	}
 
 	/** Pedidos propios del CLIENTE autenticado. */
-	public List<Orden> findByCliente(String email) {
+	public List<Orden> obtenerPorCliente(String email) {
 		return orderRepository.findByClienteCorreoIgnoreCaseOrderByCreadoEnDesc(email);
 	}
 
-	public Orden findById(String id) {
+	public Orden obtenerPorId(String id) {
 		return orderRepository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido no encontrado"));
 	}
 
 	/** Un CLIENTE sólo puede ver sus propias boletas; ADMIN y VENDEDOR ven todas. */
-	public Orden findByIdParaCliente(String id, String emailCliente) {
-		Orden orden = findById(id);
+	public Orden obtenerPorIdParaCliente(String id, String emailCliente) {
+		Orden orden = obtenerPorId(id);
 		if (emailCliente == null
 				|| (!emailCliente.equalsIgnoreCase(orden.getClienteCorreo())
 						&& !orden.perteneceA(emailCliente))) {
@@ -69,13 +69,13 @@ public class OrdenService {
 	}
 
 	@Transactional
-	public Orden create(OrdenRequest request) {
-		return create(request, null);
+	public Orden crear(OrdenRequest request) {
+		return crear(request, null);
 	}
 
 	@Transactional
-	public Orden create(OrdenRequest request, String emailUsuario) {
-		validateDelivery(request);
+	public Orden crear(OrdenRequest request, String emailUsuario) {
+		validarEntrega(request);
 		Map<Long, Integer> cantidades = cantidadesAgregadas(request.items());
 
 		Orden orden = new Orden();
@@ -94,13 +94,13 @@ public class OrdenService {
 	}
 
 	@Transactional
-	public Orden update(String id, OrdenRequest request) {
-		Orden orden = findById(id);
+	public Orden actualizar(String id, OrdenRequest request) {
+		Orden orden = obtenerPorId(id);
 		if (orden.getEstadoPago() != EstadoPago.APROBADO || orden.getEstado() != EstadoOrden.PENDIENTE) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"Sólo se pueden editar pedidos aprobados que estén pendientes");
 		}
-		validateDelivery(request);
+		validarEntrega(request);
 		Map<Long, Integer> cantidadesAnteriores = cantidadesDeItems(orden.getItems());
 		Map<Long, Integer> cantidadesNuevas = cantidadesAgregadas(request.items());
 
@@ -115,8 +115,8 @@ public class OrdenService {
 	}
 
 	@Transactional
-	public void delete(String id) {
-		Orden orden = findById(id);
+	public void eliminar(String id) {
+		Orden orden = obtenerPorId(id);
 		if (orden.getEstadoPago() == EstadoPago.APROBADO) {
 			ajustarStock(cantidadesDeItems(orden.getItems()), +1);
 		}
@@ -124,8 +124,8 @@ public class OrdenService {
 	}
 
 	@Transactional
-	public Orden advance(String id) {
-		Orden orden = findById(id);
+	public Orden avanzarEstado(String id) {
+		Orden orden = obtenerPorId(id);
 		if (orden.getEstadoPago() != EstadoPago.APROBADO) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo se pueden avanzar pagos aprobados");
 		}
@@ -215,7 +215,7 @@ public class OrdenService {
 						: producto.getPrecio();
 	}
 
-	private void validateDelivery(OrdenRequest request) {
+	private void validarEntrega(OrdenRequest request) {
 		if (!"despacho".equals(request.tipoEntrega()) && !"retiro".equals(request.tipoEntrega())) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de entrega inválido");
 		}

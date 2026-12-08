@@ -39,7 +39,7 @@ public class AuthService {
 		this.authenticationManager = authenticationManager;
 	}
 
-	public AuthResponse register(RegisterRequest request) {
+	public AuthResponse registrar(RegisterRequest request) {
 		if (usuarioRepository.existsByEmail(request.email())) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El email ya está registrado");
 		}
@@ -71,12 +71,12 @@ public class AuthService {
 				.authorities(usuario.getRole())
 				.build();
 
-		String token = jwtService.generateToken(userDetails);
+		String token = jwtService.generarToken(userDetails);
 
 		return new AuthResponse(token, usuario.getUsername(), usuario.getEmail(), usuario.getRole());
 	}
 
-	public AuthResponse login(LoginRequest request) {
+	public AuthResponse iniciarSesion(LoginRequest request) {
 		Authentication authentication;
 		try {
 			authentication = authenticationManager.authenticate(
@@ -86,7 +86,7 @@ public class AuthService {
 		}
 
 		UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-		String token = jwtService.generateToken(userDetails);
+		String token = jwtService.generarToken(userDetails);
 
 		Usuario usuario = usuarioRepository.findByEmail(userDetails.getUsername())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
@@ -95,17 +95,17 @@ public class AuthService {
 	}
 
 	/** Valida que el JWT siga vigente devolviendo los datos basicos del usuario. */
-	public UsuarioResponse currentUser(String email) {
+	public UsuarioResponse obtenerUsuarioActual(String email) {
 		Usuario usuario = usuarioRepository.findByEmail(email)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no encontrado"));
 		return new UsuarioResponse(usuario.getId(), usuario.getUsername(), usuario.getEmail(), usuario.getRole());
 	}
 
-	public AuthResponse refresh(String token) {
+	public AuthResponse refrescar(String token) {
 		String email;
 		try {
-			email = jwtService.extractUsername(token);
-			if (!jwtService.isTokenValidForEmail(token, email)) {
+			email = jwtService.extraerNombreUsuario(token);
+			if (!jwtService.esTokenValidoParaCorreo(token, email)) {
 				throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token inválido o expirado");
 			}
 		} catch (Exception exception) {
@@ -120,7 +120,7 @@ public class AuthService {
 				.password(usuario.getPassword())
 				.authorities(usuario.getRole())
 				.build();
-		String renewedToken = jwtService.generateToken(userDetails);
+		String renewedToken = jwtService.generarToken(userDetails);
 
 		return new AuthResponse(renewedToken, usuario.getUsername(), usuario.getEmail(), usuario.getRole());
 	}

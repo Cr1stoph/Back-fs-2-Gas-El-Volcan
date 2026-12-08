@@ -37,31 +37,31 @@ public class AuthController {
 	@Operation(summary = "Registrar cliente", description = "Crea un usuario con rol ROLE_CLIENTE")
 	@ApiResponse(responseCode = "201", description = "Cliente creado y JWT entregado")
 	@ApiResponse(responseCode = "400", description = "Email o username ya registrado")
-	public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
-		return authService.register(request);
+	public AuthResponse registrar(@Valid @RequestBody RegisterRequest request) {
+		return authService.registrar(request);
 	}
 
 	@PostMapping("/login")
 	@Operation(summary = "Iniciar sesión", description = "Valida credenciales y devuelve un JWT firmado")
 	@ApiResponse(responseCode = "200", description = "Autenticación correcta")
 	@ApiResponse(responseCode = "401", description = "Credenciales inválidas")
-	public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-		return authService.login(request);
+	public AuthResponse iniciarSesion(@Valid @RequestBody LoginRequest request) {
+		return authService.iniciarSesion(request);
 	}
 
 	@PostMapping("/refresh")
 	@Operation(summary = "Renovar token", description = "Emite un nuevo JWT a partir de uno válido")
 	@ApiResponse(responseCode = "200", description = "Token renovado")
 	@ApiResponse(responseCode = "401", description = "Token inválido o expirado")
-	public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
-		return authService.refresh(request.token());
+	public AuthResponse refrescar(@Valid @RequestBody RefreshRequest request) {
+		return authService.refrescar(request.token());
 	}
 
 	@GetMapping("/me")
 	@Operation(summary = "Usuario autenticado", description = "Devuelve los datos básicos del portador del JWT")
 	@ApiResponse(responseCode = "200", description = "Sesión válida")
 	@ApiResponse(responseCode = "401", description = "Token ausente, inválido o expirado")
-	public UsuarioResponse me(Authentication authentication) {
-		return authService.currentUser(authentication.getName());
+	public UsuarioResponse obtenerUsuarioActual(Authentication authentication) {
+		return authService.obtenerUsuarioActual(authentication.getName());
 	}
 }

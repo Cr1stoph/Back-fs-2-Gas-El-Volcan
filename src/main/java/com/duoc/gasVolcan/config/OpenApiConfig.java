@@ -9,7 +9,7 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Swagger/OpenAPI con esquema bearer JWT y botón Authorize funcional. */
+/** Swagger/OpenAPI con esquema de token portador JWT y botón de autorización funcional. */
 @Configuration
 public class OpenApiConfig {
 

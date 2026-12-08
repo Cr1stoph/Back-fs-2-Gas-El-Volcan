@@ -72,7 +72,7 @@ public class Usuario {
 		return role;
 	}
 
-	/** Normaliza ADMIN/VENDEDOR/CLIENTE a ROLE_* para evitar authorities inválidas. */
+	/** Normaliza ADMIN/VENDEDOR/CLIENTE a ROLE_* para evitar permisos inválidos. */
 	public void setRole(String role) {
 		String normalizado = Rol.normalizar(role);
 		this.role = normalizado != null ? normalizado : role;

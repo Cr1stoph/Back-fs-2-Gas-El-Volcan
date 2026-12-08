@@ -18,14 +18,14 @@ import org.springframework.web.server.ResponseStatusException;
 public class ApiExceptionHandler {
 
 	@ExceptionHandler(ResponseStatusException.class)
-	public ResponseEntity<ApiError> handleStatus(ResponseStatusException exception) {
+	public ResponseEntity<ApiError> gestionarEstado(ResponseStatusException exception) {
 		HttpStatusCode status = exception.getStatusCode();
 		ApiError error = new ApiError(status.value(), exception.getReason(), Instant.now(), Map.of());
 		return ResponseEntity.status(status).body(error);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException exception) {
+	public ResponseEntity<ApiError> gestionarValidaciones(MethodArgumentNotValidException exception) {
 		Map<String, String> fields = exception.getBindingResult().getFieldErrors().stream()
 				.collect(java.util.stream.Collectors.toMap(
 						error -> error.getField(),
@@ -37,14 +37,14 @@ public class ApiExceptionHandler {
 	}
 
 	@ExceptionHandler({ DataIntegrityViolationException.class, ConstraintViolationException.class })
-	public ResponseEntity<ApiError> handleIntegrity(Exception exception) {
+	public ResponseEntity<ApiError> gestionarIntegridad(Exception exception) {
 		ApiError error = new ApiError(HttpStatus.BAD_REQUEST.value(), "Datos duplicados o inválidos",
 				Instant.now(), Map.of());
 		return ResponseEntity.badRequest().body(error);
 	}
 
 	@ExceptionHandler(Exception.class)
-	public ResponseEntity<ApiError> handleUnexpected(Exception exception) {
+	public ResponseEntity<ApiError> gestionarErrorInesperado(Exception exception) {
 		ApiError error = new ApiError(HttpStatus.INTERNAL_SERVER_ERROR.value(),
 				"Ocurrió un error inesperado", Instant.now(), Map.of());
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);

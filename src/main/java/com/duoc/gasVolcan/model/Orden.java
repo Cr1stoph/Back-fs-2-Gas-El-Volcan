@@ -80,7 +80,7 @@ public class Orden {
 
 	public void setUsuario(Usuario value) { usuario = value; }
 
-	/** Comprobación de propiedad sin exponer la entidad Usuario (ni su password) en la API. */
+	/** Comprobación de propiedad sin exponer la entidad Usuario (ni su contraseña) en la API. */
 	public boolean perteneceA(String email) {
 		return usuario != null && usuario.getEmail().equalsIgnoreCase(email);
 	}

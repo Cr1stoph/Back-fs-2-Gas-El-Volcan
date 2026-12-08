@@ -40,17 +40,17 @@ public class ProductoController {
 	@GetMapping
 	@Operation(summary = "Listar productos", description = "Lista el catálogo, opcionalmente filtrado por categoría")
 	@ApiResponse(responseCode = "200", description = "Listado obtenido")
-	public List<Producto> findAll(
+	public List<Producto> obtenerTodos(
 			@Parameter(description = "Filtra por nombre de categoría") @RequestParam(required = false) String categoria) {
-		return categoria == null || categoria.isBlank() ? service.findAll() : service.findByCategoria(categoria);
+		return categoria == null || categoria.isBlank() ? service.obtenerTodos() : service.obtenerPorCategoria(categoria);
 	}
 
 	@GetMapping("/{id}")
 	@Operation(summary = "Detalle de producto")
 	@ApiResponse(responseCode = "200", description = "Producto encontrado")
 	@ApiResponse(responseCode = "404", description = "Producto no encontrado")
-	public Producto findById(@PathVariable Long id) {
-		return service.findById(id);
+	public Producto obtenerPorId(@PathVariable Long id) {
+		return service.obtenerPorId(id);
 	}
 
 	@PostMapping
@@ -60,8 +60,8 @@ public class ProductoController {
 	@Operation(summary = "Crear producto", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "201", description = "Producto creado")
 	@ApiResponse(responseCode = "403", description = "Sin permisos de administrador")
-	public Producto create(@Valid @RequestBody ProductoRequest request) {
-		return service.create(request);
+	public Producto crear(@Valid @RequestBody ProductoRequest request) {
+		return service.crear(request);
 	}
 
 	@PutMapping("/{id}")
@@ -70,8 +70,8 @@ public class ProductoController {
 	@Operation(summary = "Actualizar producto", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "200", description = "Producto actualizado")
 	@ApiResponse(responseCode = "403", description = "Sin permisos de administrador")
-	public Producto update(@PathVariable Long id, @Valid @RequestBody ProductoRequest request) {
-		return service.update(id, request);
+	public Producto actualizar(@PathVariable Long id, @Valid @RequestBody ProductoRequest request) {
+		return service.actualizar(id, request);
 	}
 
 	@DeleteMapping("/{id}")
@@ -81,7 +81,7 @@ public class ProductoController {
 	@Operation(summary = "Eliminar producto", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "204", description = "Producto eliminado")
 	@ApiResponse(responseCode = "403", description = "Sin permisos de administrador")
-	public void delete(@PathVariable Long id) {
-		service.delete(id);
+	public void eliminar(@PathVariable Long id) {
+		service.eliminar(id);
 	}
 }

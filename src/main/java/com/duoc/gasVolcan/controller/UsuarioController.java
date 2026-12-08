@@ -40,38 +40,38 @@ public class UsuarioController {
 	@GetMapping
 	@Operation(summary = "Listar usuarios", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "200", description = "Listado obtenido")
-	public List<UsuarioResponse> findAll() {
-		return service.findAll();
+	public List<UsuarioResponse> obtenerTodos() {
+		return service.obtenerTodos();
 	}
 
 	@GetMapping("/{id}")
 	@Operation(summary = "Detalle de usuario", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "200", description = "Usuario encontrado")
 	@ApiResponse(responseCode = "404", description = "Usuario no encontrado")
-	public UsuarioResponse findById(@PathVariable Long id) {
-		return service.findByIdResponse(id);
+	public UsuarioResponse obtenerPorId(@PathVariable Long id) {
+		return service.obtenerRespuestaPorId(id);
 	}
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	@Operation(summary = "Crear usuario", description = "Permite asignar ADMIN, VENDEDOR o CLIENTE")
 	@ApiResponse(responseCode = "201", description = "Usuario creado")
-	public UsuarioResponse create(@Valid @RequestBody UsuarioRequest request) {
-		return service.create(request);
+	public UsuarioResponse crear(@Valid @RequestBody UsuarioRequest request) {
+		return service.crear(request);
 	}
 
 	@PutMapping("/{id}")
 	@Operation(summary = "Actualizar usuario", description = "Actualiza datos y rol del usuario")
 	@ApiResponse(responseCode = "200", description = "Usuario actualizado")
-	public UsuarioResponse update(@PathVariable Long id, @Valid @RequestBody UsuarioRequest request) {
-		return service.update(id, request);
+	public UsuarioResponse actualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequest request) {
+		return service.actualizar(id, request);
 	}
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Operation(summary = "Eliminar usuario", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "204", description = "Usuario eliminado")
-	public void delete(@PathVariable Long id) {
-		service.delete(id);
+	public void eliminar(@PathVariable Long id) {
+		service.eliminar(id);
 	}
 }

@@ -24,14 +24,14 @@ class JwtServiceTests {
 				"no-se-usa",
 				Collections.singletonList(new SimpleGrantedAuthority("ROLE_VENDEDOR")));
 
-		String token = jwtService.generateToken(usuario);
+		String token = jwtService.generarToken(usuario);
 
-		assertEquals("vendedor@gasvolcan.cl", jwtService.extractUsername(token));
-		assertEquals("ROLE_VENDEDOR", jwtService.extractRole(token));
-		assertTrue(jwtService.isTokenValid(token, usuario));
+		assertEquals("vendedor@gasvolcan.cl", jwtService.extraerNombreUsuario(token));
+		assertEquals("ROLE_VENDEDOR", jwtService.extraerRol(token));
+		assertTrue(jwtService.esTokenValido(token, usuario));
 
-		String tokenRenovado = jwtService.generateToken(usuario);
-		assertTrue(jwtService.isTokenValid(tokenRenovado, usuario));
+		String tokenRenovado = jwtService.generarToken(usuario);
+		assertTrue(jwtService.esTokenValido(tokenRenovado, usuario));
 		assertFalse(token.equals(tokenRenovado));
 	}
 }

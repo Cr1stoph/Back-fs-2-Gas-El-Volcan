@@ -44,8 +44,8 @@ public class SeedData {
 				usuarioRepository.save(vendedor);
 			}
 
-			var cilindros = categoriaService.findOrCreate("Cilindros");
-			var accesorios = categoriaService.findOrCreate("Accesorios");
+			var cilindros = categoriaService.obtenerOCrear("Cilindros");
+			var accesorios = categoriaService.obtenerOCrear("Accesorios");
 
 			if (productoRepository.count() > 0) {
 				return;

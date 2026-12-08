@@ -23,7 +23,7 @@ public class OrdenItem {
 	private BigDecimal precio;
 	private int cantidad;
 
-	/** DETALLE_BOLETA → PRODUCTO (FK real, el snapshot de nombre/precio se conserva). */
+	/** DETALLE_BOLETA → PRODUCTO (clave foránea real; se conserva una copia del nombre y precio). */
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "producto_id_rel")
 	private Producto producto;
@@ -49,7 +49,7 @@ public class OrdenItem {
 	public BigDecimal getPrecio() { return precio; }
 	public int getCantidad() { return cantidad; }
 
-	/** Sin getters públicos: la API expone productoId, no las entidades relacionadas. */
+	/** Sin métodos de acceso públicos: la API expone productoId, no las entidades relacionadas. */
 	public void setProducto(Producto value) { producto = value; }
 	public void setOrden(Orden value) { orden = value; }
 }

@@ -23,18 +23,18 @@ public class CategoriaService {
 		this.productoRepository = productoRepository;
 	}
 
-	public List<Categoria> findAll() {
+	public List<Categoria> obtenerTodos() {
 		return repository.findAll();
 	}
 
-	public Categoria findById(Long id) {
+	public Categoria obtenerPorId(Long id) {
 		return repository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Categoría no encontrada"));
 	}
 
-	/** Reutiliza la categoría por nombre (case-insensitive) o la crea al cargar productos. */
+	/** Reutiliza la categoría por nombre, sin distinguir mayúsculas de minúsculas, o la crea al cargar productos. */
 	@Transactional
-	public Categoria findOrCreate(String nombre) {
+	public Categoria obtenerOCrear(String nombre) {
 		if (nombre == null || nombre.isBlank()) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La categoría es obligatoria");
 		}
@@ -44,7 +44,7 @@ public class CategoriaService {
 	}
 
 	@Transactional
-	public Categoria create(CategoriaRequest request) {
+	public Categoria crear(CategoriaRequest request) {
 		String nombre = request.nombre().trim();
 		if (repository.existsByNombreIgnoreCase(nombre)) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La categoría ya existe");
@@ -53,8 +53,8 @@ public class CategoriaService {
 	}
 
 	@Transactional
-	public Categoria update(Long id, CategoriaRequest request) {
-		Categoria categoria = findById(id);
+	public Categoria actualizar(Long id, CategoriaRequest request) {
+		Categoria categoria = obtenerPorId(id);
 		String nombre = request.nombre().trim();
 		repository.findByNombreIgnoreCase(nombre)
 				.filter(otra -> !otra.getId().equals(id))
@@ -67,8 +67,8 @@ public class CategoriaService {
 	}
 
 	@Transactional
-	public void delete(Long id) {
-		Categoria categoria = findById(id);
+	public void eliminar(Long id) {
+		Categoria categoria = obtenerPorId(id);
 		if (productoRepository.existsByCategoriaIgnoreCase(categoria.getNombre())) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"No se puede eliminar una categoría con productos asociados");

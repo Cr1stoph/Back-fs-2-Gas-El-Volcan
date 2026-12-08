@@ -38,39 +38,39 @@ public class JwtService {
 		this.jwtExpiration = jwtExpiration;
 	}
 
-	private SecretKey getSignInKey() {
+	private SecretKey obtenerClaveFirma() {
 		byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
 		return Keys.hmacShaKeyFor(keyBytes);
 	}
 
-	public String extractUsername(String token) {
-		return extractClaim(token, Claims::getSubject);
+	public String extraerNombreUsuario(String token) {
+		return extraerReclamo(token, Claims::getSubject);
 	}
 
-	public String extractRole(String token) {
-		return extractClaim(token, claims -> claims.get("role", String.class));
+	public String extraerRol(String token) {
+		return extraerReclamo(token, claims -> claims.get("role", String.class));
 	}
 
-	public Date extractExpiration(String token) {
-		return extractClaim(token, Claims::getExpiration);
+	public Date extraerExpiracion(String token) {
+		return extraerReclamo(token, Claims::getExpiration);
 	}
 
-	public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-		final Claims claims = extractAllClaims(token);
+	public <T> T extraerReclamo(String token, Function<Claims, T> claimsResolver) {
+		final Claims claims = extraerTodosLosReclamos(token);
 		return claimsResolver.apply(claims);
 	}
 
-	public String generateToken(UserDetails userDetails) {
+	public String generarToken(UserDetails userDetails) {
 		Map<String, Object> extraClaims = new HashMap<>();
 		String role = userDetails.getAuthorities().stream()
 				.findFirst()
 				.map(auth -> auth.getAuthority())
 				.orElse("ROLE_CLIENTE");
 		extraClaims.put("role", role);
-		return generateToken(extraClaims, userDetails);
+		return generarToken(extraClaims, userDetails);
 	}
 
-	public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails) {
+	public String generarToken(Map<String, Object> extraClaims, UserDetails userDetails) {
 		Date now = new Date();
 		return Jwts.builder()
 				.claims(extraClaims)
@@ -78,30 +78,30 @@ public class JwtService {
 				.id(UUID.randomUUID().toString())
 				.issuedAt(now)
 				.expiration(new Date(now.getTime() + jwtExpiration))
-				.signWith(getSignInKey())
+				.signWith(obtenerClaveFirma())
 				.compact();
 	}
 
-	public boolean isTokenValid(String token, UserDetails userDetails) {
-		final String username = extractUsername(token);
+	public boolean esTokenValido(String token, UserDetails userDetails) {
+		final String username = extraerNombreUsuario(token);
 		return username != null
 				&& username.equals(userDetails.getUsername())
-				&& !isTokenExpired(token);
+				&& !estaTokenVencido(token);
 	}
 
-	public boolean isTokenValidForEmail(String token, String email) {
+	public boolean esTokenValidoParaCorreo(String token, String email) {
 		return email != null
-				&& email.equals(extractUsername(token))
-				&& !isTokenExpired(token);
+				&& email.equals(extraerNombreUsuario(token))
+				&& !estaTokenVencido(token);
 	}
 
-	private boolean isTokenExpired(String token) {
-		return extractExpiration(token).before(new Date());
+	private boolean estaTokenVencido(String token) {
+		return extraerExpiracion(token).before(new Date());
 	}
 
-	private Claims extractAllClaims(String token) {
+	private Claims extraerTodosLosReclamos(String token) {
 		return Jwts.parser()
-				.verifyWith(getSignInKey())
+				.verifyWith(obtenerClaveFirma())
 				.build()
 				.parseSignedClaims(token)
 				.getPayload();

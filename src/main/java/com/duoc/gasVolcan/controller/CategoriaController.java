@@ -40,38 +40,38 @@ public class CategoriaController {
 	@GetMapping
 	@Operation(summary = "Listar categorías", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "200", description = "Listado obtenido")
-	public List<Categoria> findAll() {
-		return service.findAll();
+	public List<Categoria> obtenerTodos() {
+		return service.obtenerTodos();
 	}
 
 	@GetMapping("/{id}")
 	@Operation(summary = "Detalle de categoría", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "200", description = "Categoría encontrada")
 	@ApiResponse(responseCode = "404", description = "Categoría no encontrada")
-	public Categoria findById(@PathVariable Long id) {
-		return service.findById(id);
+	public Categoria obtenerPorId(@PathVariable Long id) {
+		return service.obtenerPorId(id);
 	}
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	@Operation(summary = "Crear categoría", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "201", description = "Categoría creada")
-	public Categoria create(@Valid @RequestBody CategoriaRequest request) {
-		return service.create(request);
+	public Categoria crear(@Valid @RequestBody CategoriaRequest request) {
+		return service.crear(request);
 	}
 
 	@PutMapping("/{id}")
 	@Operation(summary = "Actualizar categoría", description = "Sólo ADMINISTRADOR")
 	@ApiResponse(responseCode = "200", description = "Categoría actualizada")
-	public Categoria update(@PathVariable Long id, @Valid @RequestBody CategoriaRequest request) {
-		return service.update(id, request);
+	public Categoria actualizar(@PathVariable Long id, @Valid @RequestBody CategoriaRequest request) {
+		return service.actualizar(id, request);
 	}
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Operation(summary = "Eliminar categoría", description = "Sólo ADMINISTRADOR; falla si tiene productos")
 	@ApiResponse(responseCode = "204", description = "Categoría eliminada")
-	public void delete(@PathVariable Long id) {
-		service.delete(id);
+	public void eliminar(@PathVariable Long id) {
+		service.eliminar(id);
 	}
 }
